@@ -18,6 +18,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import coil.compose.AsyncImage
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
@@ -61,6 +65,47 @@ private val translations = mapOf(
     "العربية" to listOf("للأعضاء فقط", "عالم يتجاوز المألوف", "مرحباً بك في\nعالمك.", "دخولك. أسلوب حياتك. شبكتك.", "عالمك الخاص", "استكشف النادي", "اكتشف التجارب", "خدمة الكونسيرج الشخصية", "العضوية", "مستوى وصولك"),
     "Français" to listOf("MEMBRES UNIQUEMENT", "UN MONDE HORS DU COMMUN", "Bienvenue dans\nvotre univers.", "Votre accès. Votre style de vie. Votre réseau.", "Votre monde privé", "Explorer le club", "Découvrir des expériences", "Conciergerie personnelle", "Adhésion", "Votre accès")
 )
+
+
+private fun categoryImage(title: String): String = when {
+    title.contains("Nightlife", true) -> "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=1000"
+    title.contains("Travel", true) || title.contains("Hotel", true) -> "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1000"
+    title.contains("Restaurant", true) -> "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1000"
+    title.contains("Yacht", true) || title.contains("Aviation", true) -> "https://images.unsplash.com/photo-1569263979104-865ab7cd8d13?w=1000"
+    title.contains("Wellness", true) -> "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=1000"
+    title.contains("Fashion", true) -> "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1000"
+    title.contains("Art", true) -> "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=1000"
+    title.contains("Beach", true) -> "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000"
+    title.contains("Event", true) -> "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1000"
+    title.contains("Transport", true) -> "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1000"
+    else -> "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1000"
+}
+
+@Composable
+private fun CategoryImageCard(item: ClubCategory, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(Panel)
+        .border(1.dp, Gold.copy(alpha = .18f), RoundedCornerShape(17.dp)).clickable(onClick = onClick)) {
+        Box(Modifier.fillMaxWidth().height(155.dp)) {
+            AsyncImage(categoryImage(item.title), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x99000000)))))
+            Text(item.title.uppercase(), Modifier.align(Alignment.BottomStart).padding(14.dp), color = Cream, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        }
+        Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(item.subtitle, color = Muted, fontSize = 11.sp)
+                Text(when {
+                    item.title.contains("Hotel", true) || item.title.contains("Travel", true) -> "ab 390 € / Nacht"
+                    item.title.contains("Restaurant", true) -> "ab 95 € / Person"
+                    item.title.contains("Yacht", true) -> "ab 1.200 € / Tag"
+                    item.title.contains("Nightlife", true) -> "ab 250 €"
+                    item.title.contains("Beach", true) -> "ab 120 € / Tag"
+                    else -> "Auf Anfrage"
+                }, color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+            Icon(Icons.Filled.ArrowForward, null, tint = Gold)
+        }
+    }
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -142,9 +187,11 @@ private fun HomeScreen(language: String, onLanguage: (String) -> Unit, onExplore
             }
         }
         item {
-            Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp).height(230.dp).background(Panel2, RoundedCornerShape(22.dp))
-                .border(1.dp, Gold.copy(alpha = .28f), RoundedCornerShape(22.dp)).padding(22.dp), contentAlignment = Alignment.BottomStart) {
-                Column {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp).height(260.dp).clip(RoundedCornerShape(22.dp))
+                .border(1.dp, Gold.copy(alpha = .38f), RoundedCornerShape(22.dp)), contentAlignment = Alignment.BottomStart) {
+                AsyncImage("https://images.unsplash.com/photo-1533104816931-20fa691ff6ca?w=1200", null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6000000)))))
+                Column(Modifier.padding(22.dp)) {
                     Text(t[1], color = Gold, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(12.dp))
                     Text(t[2], color = Cream, fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.SemiBold)
@@ -163,8 +210,8 @@ private fun HomeScreen(language: String, onLanguage: (String) -> Unit, onExplore
         item { SectionTitle(t[8], t[9]) }
         item {
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                TierCard("Silver", "Your entry to the private club", "Member community · Selected privileges")
-                TierCard("Gold", "VIP events and priority requests", "Exclusive invitations · Fine hotels and dining")
+                TierCard("Gold", "Your entry to the private club", "Member community · Selected privileges")
+                TierCard("Platinum", "VIP events and priority requests", "Exclusive invitations · Fine hotels and dining")
                 TierCard("Black", "The highest level of club access", "Priority concierge · Premium experiences")
                 Text("Monthly and annual plans · Invitation access. Demo preview only.", color = Muted, fontSize = 10.sp)
             }
@@ -205,8 +252,8 @@ private fun DiscoverScreen(onSelect: (ClubCategory) -> Unit) {
             placeholder = { Text("Search categories", color = Muted) }, leadingIcon = { Icon(Icons.Filled.Search, null, tint = Gold) },
             singleLine = true, colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Gold, unfocusedBorderColor = Panel2,
                 focusedTextColor = Cream, unfocusedTextColor = Cream, cursorColor = Gold), shape = RoundedCornerShape(14.dp))
-        LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            items(filtered) { item -> FeatureRow(item.icon, item.title, item.subtitle) { onSelect(item) } }
+        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(filtered) { item -> CategoryImageCard(item) { onSelect(item) } }
         }
     }
 }
@@ -216,8 +263,9 @@ private fun CategoryDetail(item: ClubCategory, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(22.dp)) {
         Text("‹  BACK TO DISCOVER", color = Gold, fontSize = 12.sp, modifier = Modifier.clickable { onBack() })
         Spacer(Modifier.height(45.dp))
-        Text(item.icon, color = Gold, fontSize = 50.sp)
+        AsyncImage(categoryImage(item.title), null, Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Crop)
         Spacer(Modifier.height(18.dp))
+        Text(item.icon, color = Gold, fontSize = 34.sp)
         Text(item.title, color = Cream, fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(8.dp))
         Text(item.subtitle, color = Muted, fontSize = 14.sp)
@@ -305,8 +353,8 @@ private fun MyClubScreen() {
                 }
             }
             Text("MEMBERSHIP TIERS", color = Gold, fontSize = 10.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
-            TierCard("Silver", "Your entry to the club", "Community · Selected privileges")
-            TierCard("Gold", "VIP membership", "Priority requests · Exclusive invitations")
+            TierCard("Gold", "Your entry to the club", "Community · Selected privileges")
+            TierCard("Platinum", "VIP membership", "Priority requests · Exclusive invitations")
             TierCard("Black", "Elite access", "Priority concierge · Premium experiences")
             Text("Preview only. No account, payment or access validation is connected.", color = Muted, fontSize = 10.sp)
         }
@@ -321,6 +369,8 @@ private fun TierCard(name: String, tagline: String, benefits: String) {
             Text(name.uppercase(), color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
             Text(tagline, color = Cream, fontSize = 12.sp)
             Text(benefits, color = Muted, fontSize = 10.sp)
+            Spacer(Modifier.height(6.dp))
+            Text(when (name.uppercase()) { "GOLD" -> "79 € / Monat  ·  790 € / Jahr"; "PLATINUM" -> "199 € / Monat  ·  1.990 € / Jahr"; else -> "499 € / Monat  ·  4.990 € / Jahr" }, color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         Icon(Icons.Filled.ChevronRight, null, tint = Gold)
     }
