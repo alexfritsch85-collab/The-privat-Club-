@@ -68,14 +68,14 @@ private val translations = mapOf(
 
 
 private fun categoryImage(title: String): String = when {
-    title.contains("Nightlife", true) -> "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=1000"
-    title.contains("Travel", true) || title.contains("Hotel", true) -> "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1000"
+    title.contains("Nachtleben", true) -> "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=1000"
+    title.contains("Reisen", true) || title.contains("Hotel", true) -> "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1000"
     title.contains("Restaurant", true) -> "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1000"
-    title.contains("Yacht", true) || title.contains("Aviation", true) -> "https://images.unsplash.com/photo-1569263979104-865ab7cd8d13?w=1000"
+    title.contains("Yachten", true) || title.contains("Flugreisen", true) -> "https://images.unsplash.com/photo-1569263979104-865ab7cd8d13?w=1000"
     title.contains("Wellness", true) -> "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=1000"
-    title.contains("Fashion", true) -> "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1000"
-    title.contains("Art", true) -> "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=1000"
-    title.contains("Beach", true) -> "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000"
+    title.contains("Mode", true) -> "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1000"
+    title.contains("Kunst", true) -> "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=1000"
+    title.contains("Beachclub", true) -> "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000"
     title.contains("Event", true) -> "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1000"
     title.contains("Transport", true) -> "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1000"
     else -> "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1000"
@@ -94,11 +94,11 @@ private fun CategoryImageCard(item: ClubCategory, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(item.subtitle, color = Muted, fontSize = 11.sp)
                 Text(when {
-                    item.title.contains("Hotel", true) || item.title.contains("Travel", true) -> "ab 390 € / Nacht"
+                    item.title.contains("Hotel", true) || item.title.contains("Reisen", true) -> "ab 390 € / Nacht"
                     item.title.contains("Restaurant", true) -> "ab 95 € / Person"
-                    item.title.contains("Yacht", true) -> "ab 1.200 € / Tag"
-                    item.title.contains("Nightlife", true) -> "ab 250 €"
-                    item.title.contains("Beach", true) -> "ab 120 € / Tag"
+                    item.title.contains("Yachten", true) -> "ab 1.200 € / Tag"
+                    item.title.contains("Nachtleben", true) -> "ab 250 €"
+                    item.title.contains("Beachclub", true) -> "ab 120 € / Tag"
                     else -> "Auf Anfrage"
                 }, color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
@@ -175,15 +175,7 @@ private fun HomeScreen(language: String, onLanguage: (String) -> Unit, onExplore
                     Text("THE PRIVATE CLUB", color = Gold, fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                     Text(t[0], color = Muted, fontSize = 9.sp, letterSpacing = 2.sp)
                 }
-                var expanded by remember { mutableStateOf(false) }
-                Box {
-                    Text("🌐  $language  ▾", color = Gold, fontSize = 11.sp, modifier = Modifier.clickable { expanded = true })
-                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = Panel) {
-                        listOf("Deutsch", "English", "Español", "Русский", "العربية", "Français").forEach { lang ->
-                            DropdownMenuItem(text = { Text(lang, color = Cream) }, onClick = { onLanguage(lang); expanded = false })
-                        }
-                    }
-                }
+                Text("🌐  Deutsch", color = Gold, fontSize = 11.sp)
             }
         }
         item {
@@ -349,13 +341,13 @@ private fun MyClubScreen() {
                     Text("PRIVATE MEMBER", color = Cream, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
                     Text("MEMBERSHIP PREVIEW", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
                     Spacer(Modifier.height(15.dp))
-                    Text("MEMBER ID  •••• 0000", color = Gold, fontSize = 10.sp)
+                    Text("MITGLIEDS-ID  •••• 0000", color = Gold, fontSize = 10.sp)
                 }
             }
             Text("MEMBERSHIP TIERS", color = Gold, fontSize = 10.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
-            TierCard("Gold", "Your entry to the club", "Community · Selected privileges")
-            TierCard("Platinum", "VIP membership", "Priority requests · Exclusive invitations")
-            TierCard("Black", "Elite access", "Priority concierge · Premium experiences")
+            TierCard("Gold", "Dein Einstieg in den Club", "Community · Selected privileges")
+            TierCard("Platinum", "VIP-Mitgliedschaft", "Priority requests · Exclusive invitations")
+            TierCard("Black", "Elite-Zugang", "Priority concierge · Premium experiences")
             Text("Preview only. No account, payment or access validation is connected.", color = Muted, fontSize = 10.sp)
         }
     }
