@@ -54,7 +54,8 @@ private val categories = listOf(
     ClubCategory("✧", "Business", "Private meetings and introductions"),
     ClubCategory("♡", "Wellbeing", "Lifestyle and personal services"),
     ClubCategory("◉", "Events", "Invitations and member gatherings"),
-    ClubCategory("✚", "Transport", "Chauffeur and premium mobility")
+    ClubCategory("✚", "Transport", "Chauffeur and premium mobility"),
+    ClubCategory("🛡", "Private Security", "Personal protection, security drivers and teams")
 )
 
 private val translations = mapOf(
@@ -78,6 +79,7 @@ private fun categoryImage(title: String): String = when {
     title.contains("Beachclub", true) -> "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000"
     title.contains("Event", true) -> "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1000"
     title.contains("Transport", true) -> "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1000"
+    title.contains("Security", true) -> "https://images.unsplash.com/photo-1521791136064-7986c2920216?w=1000"
     else -> "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1000"
 }
 
@@ -125,6 +127,7 @@ private fun PrivateClubApp() {
                 Column {
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         when {
+                            category?.title == "Private Security" -> SecurityDetail { category = null }
                             category != null -> CategoryDetail(category!!) { category = null }
                             tab == "Home" -> HomeScreen(language, { language = it }, { tab = "Discover" }, { tab = "Concierge" })
                             tab == "Discover" -> DiscoverScreen { category = it }
@@ -365,5 +368,122 @@ private fun TierCard(name: String, tagline: String, benefits: String) {
             Text(when (name.uppercase()) { "GOLD" -> "79 € / Monat  ·  790 € / Jahr"; "PLATINUM" -> "199 € / Monat  ·  1.990 € / Jahr"; else -> "499 € / Monat  ·  4.990 € / Jahr" }, color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         Icon(Icons.Filled.ChevronRight, null, tint = Gold)
+    }
+}
+
+
+@Composable
+private fun SecurityDetail(onBack: () -> Unit) {
+    var bookingType by remember { mutableStateOf("Einzelperson") }
+    var role by remember { mutableStateOf("Personenschutz / Bodyguard") }
+    var location by remember { mutableStateOf("") }
+    var date by remember { mutableStateOf("") }
+    var details by remember { mutableStateOf("") }
+    var submitted by remember { mutableStateOf(false) }
+
+    val roles = listOf(
+        "Personenschutz / Bodyguard",
+        "VIP-Begleitschutz",
+        "Sicherheitsfahrer",
+        "Reiseschutz",
+        "Event-Security"
+    )
+
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
+        item {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 18.dp)) {
+                Text("‹  ZURÜCK ZU DISCOVER", color = Gold, fontSize = 12.sp,
+                    modifier = Modifier.clickable { onBack() })
+                Spacer(Modifier.height(24.dp))
+                Text("PRIVATE SECURITY", color = Gold, fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                Spacer(Modifier.height(8.dp))
+                Text("Sicherheit nach
+Deinen Wünschen.", color = Cream, fontSize = 30.sp,
+                    fontWeight = FontWeight.SemiBold, lineHeight = 35.sp)
+                Spacer(Modifier.height(8.dp))
+                Text("Wähle eine einzelne Sicherheitskraft oder frage ein komplettes Team an.",
+                    color = Muted, fontSize = 13.sp, lineHeight = 20.sp)
+                Spacer(Modifier.height(22.dp))
+                AsyncImage(
+                    "https://images.unsplash.com/photo-1521791136064-7986c2920216?w=1200",
+                    null, Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(18.dp)),
+                    contentScale = ContentScale.Crop
+                )
+                Spacer(Modifier.height(22.dp))
+                Text("WAS BENÖTIGST DU?", color = Gold, fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    listOf("Einzelperson", "Sicherheitsteam").forEach { option ->
+                        val selected = bookingType == option
+                        Box(
+                            Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                                .background(if (selected) Gold else Panel)
+                                .border(1.dp, Gold.copy(alpha = if (selected) 1f else .3f), RoundedCornerShape(12.dp))
+                                .clickable { bookingType = option }
+                                .padding(vertical = 15.dp, horizontal = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(option, color = if (selected) Ink else Cream,
+                                fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(22.dp))
+                Text(if (bookingType == "Einzelperson") "PERSON AUSWÄHLEN" else "TEAM-TYP",
+                    color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Spacer(Modifier.height(8.dp))
+                roles.forEach { option ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (role == option) Panel2 else Panel)
+                            .border(1.dp, if (role == option) Gold else Gold.copy(alpha = .14f), RoundedCornerShape(12.dp))
+                            .clickable { role = option }.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(if (role == option) Icons.Filled.RadioButtonChecked else Icons.Filled.RadioButtonUnchecked,
+                            null, tint = Gold)
+                        Text(option, Modifier.padding(start = 11.dp).weight(1f),
+                            color = Cream, fontSize = 13.sp)
+                        if (role == option) Text("AUSGEWÄHLT", color = Gold, fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold)
+                    }
+                }
+                Spacer(Modifier.height(18.dp))
+                FormField("Einsatzort / Stadt", location) { location = it }
+                Spacer(Modifier.height(10.dp))
+                FormField("Gewünschtes Datum", date) { date = it }
+                Spacer(Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = details, onValueChange = { details = it },
+                    modifier = Modifier.fillMaxWidth().height(115.dp),
+                    placeholder = { Text("Dauer, Personenzahl und besondere Wünsche …", color = Muted) },
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Gold,
+                        unfocusedBorderColor = Panel2, focusedTextColor = Cream, unfocusedTextColor = Cream),
+                    shape = RoundedCornerShape(13.dp)
+                )
+                Spacer(Modifier.height(14.dp))
+                if (submitted) {
+                    Text("ANFRAGE VORBEREITET", color = Gold, fontWeight = FontWeight.Bold)
+                    Text("Dies ist aktuell eine Demo. Es wurde noch kein Sicherheitsanbieter kontaktiert.",
+                        color = Muted, fontSize = 11.sp, lineHeight = 17.sp)
+                }
+                Button(
+                    onClick = { submitted = true },
+                    enabled = location.isNotBlank() && date.isNotBlank(),
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(if (bookingType == "Einzelperson") "PERSON ANFRAGEN" else "SICHERHEITSTEAM ANFRAGEN",
+                        fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("Anfrage-Demo · Anbieter, Qualifikationen und Verfügbarkeit müssen vor echten Buchungen geprüft und angebunden werden.",
+                    color = Muted, fontSize = 10.sp, lineHeight = 15.sp)
+            }
+        }
     }
 }
